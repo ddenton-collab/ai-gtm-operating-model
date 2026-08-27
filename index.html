@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Deal Operating Model</title>
+  <style>
+    :root {
+      --navy:   #032D60;
+      --blue:   #0176D3;
+      --sky:    #1B96FF;
+      --teal:   #14D2B8;
+      --gold:   #F59E0B;
+      --purple: #7C3AED;
+      --green:  #16A34A;
+      --red:    #DC2626;
+      --bg:     #F0F4FA;
+      --card:   #FFFFFF;
+      --border: #DDE5F0;
+      --text:   #0D1B2A;
+      --muted:  #5C6E8A;
+      --hero-bg:#040E24;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; }
+
+    /* NAV */
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(3,45,96,0.97); backdrop-filter: blur(8px); display: flex; align-items: center; padding: 0 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    nav .nav-brand { font-weight: 700; font-size: 13px; letter-spacing: 0.08em; color: var(--teal); text-transform: uppercase; padding: 14px 24px 14px 0; border-right: 1px solid rgba(255,255,255,0.1); margin-right: 8px; white-space: nowrap; }
+    nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; padding: 14px; transition: color 0.15s; white-space: nowrap; }
+    nav a:hover { color: #fff; }
+    nav a.active { color: #fff; border-bottom: 2px solid var(--teal); }
+    nav .nav-sep { flex: 1; }
+    nav .nav-pill { background: rgba(20,210,184,0.15); color: var(--teal); border: 1px solid rgba(20,210,184,0.3); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; margin-left: 8px; }
+
+    /* HERO */
+    .hero { background: var(--hero-bg); padding: 88px 32px 80px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(1,118,211,0.18) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(20,210,184,0.10) 0%, transparent 60%); pointer-events: none; }
+    .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--teal); margin-bottom: 16px; position: relative; }
+    .hero-title { font-size: clamp(36px, 5.5vw, 66px); font-weight: 800; line-height: 1.05; color: #fff; letter-spacing: -0.02em; margin-bottom: 20px; position: relative; }
+    .hero-title span { color: var(--teal); }
+    .hero-subtitle { font-size: clamp(15px, 2vw, 19px); color: rgba(255,255,255,0.6); max-width: 680px; margin: 0 auto 48px; position: relative; line-height: 1.55; }
+
+    /* LAYOUT */
+    section { padding: 72px 32px; scroll-margin-top: 60px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .container-narrow { max-width: 960px; margin: 0 auto; }
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+    .section-title { font-size: clamp(22px, 3vw, 36px); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .section-subtitle { font-size: 16px; color: var(--muted); max-width: 680px; margin-bottom: 48px; line-height: 1.6; }
+    .lead { font-size: 16px; color: var(--muted); max-width: 760px; margin-bottom: 32px; line-height: 1.7; }
+
+    /* GRIDS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 20px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* CARD */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    .card-accent { border-top: 3px solid var(--blue); }
+    .card-accent.teal   { border-top-color: var(--teal); }
+    .card-accent.gold   { border-top-color: var(--gold); }
+    .card-accent.purple { border-top-color: var(--purple); }
+    .card-accent.green  { border-top-color: var(--green); }
+    .card-accent.red    { border-top-color: var(--red); }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .card p  { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* DARK SECTION */
+    .dark-section { background: var(--navy); color: #fff; }
+    .dark-section .section-label { color: var(--teal); }
+    .dark-section .section-title { color: #fff; }
+    .dark-section .section-subtitle { color: rgba(255,255,255,0.55); }
+    .dark-section .card { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.08); }
+    .dark-section .card h3 { color: #fff; }
+    .dark-section .card p  { color: rgba(255,255,255,0.55); }
+
+    /* BADGE */
+    .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+    .badge-std  { background: rgba(22,163,74,0.12);  color: var(--green); }
+    .badge-emg  { background: rgba(1,118,211,0.1);   color: var(--blue); }
+    .badge-asp  { background: rgba(124,58,237,0.1);  color: var(--purple); }
+
+    /* STAT */
+    .stat { text-align: center; }
+    .stat .num { font-size: 42px; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -0.02em; }
+    .stat .num span { color: var(--teal); }
+    .stat .label { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 6px; }
+
+    /* PREMISE BLOCK */
+    .premise { background: rgba(1,118,211,0.05); border: 1px solid rgba(1,118,211,0.15); border-left: 4px solid var(--blue); border-radius: 0 10px 10px 0; padding: 24px 28px; max-width: 780px; font-size: 15px; line-height: 1.75; color: var(--text); margin-bottom: 32px; }
+
+    /* STAGE CARDS */
+    .stage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 22px; }
+    .stage-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 26px; border-top: 3px solid var(--blue); }
+    .stage-card:nth-child(2) { border-top-color: var(--teal);   }
+    .stage-card:nth-child(3) { border-top-color: var(--gold);   }
+    .stage-card:nth-child(4) { border-top-color: var(--purple); }
+    .stage-card:nth-child(5) { border-top-color: var(--green);  }
+    .stage-card:nth-child(6) { border-top-color: var(--sky);    }
+    .stage-num  { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 6px; }
+    .stage-name { font-size: 18px; font-weight: 800; margin-bottom: 10px; line-height: 1.2; }
+    .stage-desc { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 14px; }
+    .stage-example { background: var(--bg); border-radius: 8px; padding: 12px 14px; font-size: 13px; color: var(--text); line-height: 1.55; margin-top: 10px; }
+    .stage-example-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--blue); margin-bottom: 5px; }
+    .stage-human { margin-top: 12px; font-size: 12px; }
+    .stage-human strong { color: var(--gold); }
+    .stage-human span { color: var(--muted); }
+
+    /* WHY CLAUDE */
+    .why-row { display: grid; grid-template-columns: 48px 1fr; gap: 16px; align-items: start; padding: 18px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .why-row:last-child { border-bottom: none; }
+    .why-num { width: 40px; height: 40px; border-radius: 50%; background: rgba(20,210,184,0.12); border: 1px solid rgba(20,210,184,0.25); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; color: var(--teal); flex-shrink: 0; }
+    .why-title { font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 5px; }
+    .why-body  { font-size: 14px; color: rgba(255,255,255,0.6); line-height: 1.65; }
+
+    /* WHAT IT DOESN'T */
+    .not-list { display: flex; flex-direction: column; gap: 10px; max-width: 720px; }
+    .not-item { display: flex; gap: 12px; align-items: flex-start; padding: 14px 16px; background: rgba(220,38,38,0.05); border: 1px solid rgba(220,38,38,0.12); border-radius: 10px; font-size: 14px; line-height: 1.55; }
+    .not-icon { font-size: 15px; flex-shrink: 0; margin-top: 1px; }
+
+    /* TOOL TABLE */
+    table.tools { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    table.tools th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--blue); font-weight: 700; padding: 12px 16px; border-bottom: 1px solid var(--border); text-align: left; }
+    table.tools td { padding: 13px 16px; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.55; }
+    table.tools tr:last-child td { border-bottom: none; }
+    table.tools td:first-child { font-weight: 700; }
+
+    /* COVERAGE MATRIX */
+    .matrix-wrap { overflow-x: auto; }
+    table.matrix { border-collapse: collapse; font-size: 13px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; min-width: 560px; width: 100%; }
+    table.matrix th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--border); white-space: nowrap; text-align: center; }
+    table.matrix th:first-child { text-align: left; min-width: 160px; }
+    table.matrix td { padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: center; }
+    table.matrix td:first-child { text-align: left; font-weight: 600; }
+    table.matrix tr:last-child td { border-bottom: none; }
+    .mx-check { color: var(--teal); font-size: 15px; }
+    .mx-empty { color: var(--border); font-size: 13px; }
+
+    /* TOOLKIT FILTER */
+    .filter-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+    .filter-btn { font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+    .tool-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px 22px; transition: background 0.12s; }
+    .tool-card:hover { background: rgba(255,255,255,0.08); }
+    .tool-card[data-hidden="true"] { display: none; }
+    .tool-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; gap: 8px; }
+    .tool-name { font-size: 15px; font-weight: 700; color: #fff; }
+    .tool-cat  { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 8px; }
+    .tool-purpose { font-size: 13px; color: rgba(255,255,255,0.55); line-height: 1.6; }
+    .tool-stages { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+    .tool-stage-tag { font-size: 11px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 2px 8px; color: rgba(255,255,255,0.45); }
+
+    /* TIMELINE */
+    .timeline { display: flex; flex-direction: column; }
+    .tl-item { display: grid; grid-template-columns: 200px 1fr; gap: 24px; padding: 22px 0; border-bottom: 1px solid var(--border); align-items: start; }
+    .tl-item:last-child { border-bottom: none; }
+    .tl-time { font-size: 13px; font-weight: 700; color: var(--blue); padding-top: 3px; line-height: 1.4; }
+    .tl-activity { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .tl-desc { font-size: 14px; color: var(--muted); margin-bottom: 8px; line-height: 1.6; }
+    .tl-decision { font-size: 12px; background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.2); border-radius: 6px; padding: 6px 10px; display: inline-block; }
+    .tl-decision::before { content: "⚖ Human: "; color: var(--gold); font-weight: 700; }
+    @media (max-width: 600px) { .tl-item { grid-template-columns: 1fr; } }
+
+    /* ASSESSMENT */
+    .assess-list { display: flex; flex-direction: column; gap: 10px; max-width: 760px; }
+    .assess-item { display: flex; gap: 12px; padding: 14px 16px; border-radius: 10px; font-size: 14px; line-height: 1.6; align-items: flex-start; }
+    .assess-item.working { background: rgba(22,163,74,0.07);  border: 1px solid rgba(22,163,74,0.18); }
+    .assess-item.gap     { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.18); }
+    .assess-item.caution { background: rgba(220,38,38,0.06);  border: 1px solid rgba(220,38,38,0.15); }
+    .assess-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+    /* BOTTOM LINE QUOTE */
+    .bottom-line { background: var(--hero-bg); border-radius: 16px; padding: 40px 48px; position: relative; overflow: hidden; }
+    .bottom-line::before { content: '"'; position: absolute; top: -10px; left: 32px; font-size: 160px; font-weight: 900; color: rgba(255,255,255,0.04); line-height: 1; pointer-events: none; }
+    .bottom-line blockquote { font-size: clamp(17px, 2.2vw, 22px); font-weight: 700; color: #fff; line-height: 1.5; max-width: 760px; position: relative; margin-bottom: 16px; }
+    .bottom-line blockquote span { color: var(--teal); }
+    .bottom-line cite { font-size: 13px; color: rgba(255,255,255,0.4); font-style: normal; }
+
+    /* LAB TEASER */
+    .lab-teaser { background: var(--hero-bg); border-radius: 16px; padding: 40px 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+    .lab-teaser h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .lab-teaser p  { font-size: 15px; color: rgba(255,255,255,0.6); max-width: 500px; }
+    .lab-teaser-cta { background: var(--teal); color: var(--navy); font-weight: 800; font-size: 14px; padding: 14px 28px; border-radius: 8px; text-decoration: none; white-space: nowrap; transition: opacity 0.15s; }
+    .lab-teaser-cta:hover { opacity: 0.88; }
+
+    footer { background: var(--hero-bg); color: rgba(255,255,255,0.4); text-align: center; padding: 32px; font-size: 13px; line-height: 1.6; }
+    footer strong { color: rgba(255,255,255,0.65); }
+
+    @media print {
+      nav { display: none; }
+      section { padding: 40px 24px; break-inside: avoid; }
+      .hero { padding: 48px 24px; }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">AI · Deal Operating Model</div>
+  <a href="index.html" class="active">Operating Model</a>
+  <a href="learning-lab.html">Learning Lab</a>
+  <div class="nav-sep"></div>
+  <span class="nav-pill">Internal Enablement</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <p class="hero-eyebrow">Senior Director · Client Partner · Salesforce Professional Services</p>
+  <h1 class="hero-title">How I Use AI to Run<br><span>Fortune 50 Healthcare Deals</span></h1>
+  <p class="hero-subtitle">The constraint on this job has never been effort. It is that the amount of account state you need to hold to make a good call exceeds what any one person can hold — and the window to convert it into something a decision maker can act on is usually measured in hours.</p>
+  <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:48px;margin-top:8px;">
+    <div class="stat"><div class="num"><span>6</span></div><div class="label">Stages in the loop</div></div>
+    <div class="stat"><div class="num"><span>4</span></div><div class="label">Fortune 50 accounts in parallel</div></div>
+    <div class="stat"><div class="num"><span>5</span></div><div class="label">Reasons Claude specifically</div></div>
+  </div>
+</section>
+
+<!-- PREMISE -->
+<section id="premise" style="background:var(--card);">
+  <div class="container-narrow">
+    <p class="section-label">The Premise</p>
+    <h2 class="section-title">AI didn't make me a better seller</h2>
+    <div class="premise">
+      I carry CVS Health, Caremark, Aetna, and Humana at the same time. On any given week that is five or six live programs, two or three deals in scoping, a replan, a contract negotiation, and an internal investment case that has to get approved before any of it matters. The constraint on my job has never been effort. It is that the amount of account state I need to hold in my head to make a good call exceeds what any one person can hold, and the window to convert that state into something a decision maker can act on is usually measured in hours.
+    </div>
+    <p style="font-size:18px;font-weight:800;color:var(--text);max-width:680px;line-height:1.4;">AI did not make me a better seller. It removed the gap between knowing the right play and being able to put it in front of the person who has to approve it.</p>
+  </div>
+</section>
+
+<!-- THE LOOP -->
+<section id="loop">
+  <div class="container">
+    <p class="section-label">The Loop</p>
+    <h2 class="section-title">Six stages — in sequence, every deal</h2>
+    <p class="section-subtitle">This is the actual model. Not a framework for the deck — the thing that runs under every meaningful pursuit.</p>
+    <div class="stage-grid" id="stage-grid"></div>
+  </div>
+</section>
+
+<!-- WHY CLAUDE -->
+<section id="why-claude" class="dark-section">
+  <div class="container-narrow">
+    <p class="section-label">Why Claude Specifically</p>
+    <h2 class="section-title">Five things that actually matter</h2>
+    <p class="section-subtitle">Not a comparison. These are the specific capabilities that changed how this job works.</p>
+    <div id="why-list"></div>
+  </div>
+</section>
+
+<!-- WHAT IT DOESN'T DO -->
+<section id="limits" style="background:var(--card);">
+  <div class="container-narrow">
+    <p class="section-label">What It Does Not Do</p>
+    <h2 class="section-title">The judgment is still mine</h2>
+    <p class="lead">This matters as much as what it does. Understanding the boundary is what keeps the model safe.</p>
+    <div class="not-list" id="not-list"></div>
+    <p style="margin-top:28px;font-size:15px;font-weight:700;color:var(--text);max-width:640px;line-height:1.5;">The judgment is still mine. The relationships are still mine. What changed is that I now spend my hours on those two things instead of on production.</p>
+  </div>
+</section>
+
+<!-- TOOLKIT -->
+<section id="toolkit" class="dark-section">
+  <div class="container">
+    <p class="section-label">The Toolkit</p>
+    <h2 class="section-title">What runs under the model</h2>
+    <div class="filter-bar" id="filter-bar"></div>
+    <div class="tool-grid" id="tool-grid"></div>
+  </div>
+</section>
+
+<!-- COVERAGE MATRIX -->
+<section id="coverage" style="background:var(--card);">
+  <div class="container">
+    <p class="section-label">Tool Coverage</p>
+    <h2 class="section-title">Which tools serve which stages</h2>
+    <div class="matrix-wrap">
+      <table class="matrix" id="coverage-matrix"></table>
+    </div>
+  </div>
+</section>
+
+<!-- A REAL WEEK -->
+<section id="day">
+  <div class="container-narrow">
+    <p class="section-label">A Real Week in the Flow</p>
+    <h2 class="section-title">What this looks like across five active programs</h2>
+    <p class="section-subtitle">Non-linear by design. Multiple accounts, multiple stages, all in flight at once.</p>
+    <div class="timeline" id="day-timeline"></div>
+  </div>
+</section>
+
+<!-- ASSESSMENT -->
+<section id="assessment" style="background:var(--card);">
+  <div class="container-narrow">
+    <p class="section-label">Honest Assessment</p>
+    <h2 class="section-title">What's working, what's not, what's next</h2>
+    <div class="assess-list" id="assess-list"></div>
+  </div>
+</section>
+
+<!-- BOTTOM LINE -->
+<section id="bottom-line">
+  <div class="container-narrow">
+    <div class="bottom-line">
+      <blockquote>I have not replaced any part of the job that matters. I have removed almost all of the part that does not — and I put the recovered hours into <span>more prepared conversations with more of the right people.</span></blockquote>
+      <cite>That is the whole model.</cite>
+    </div>
+  </div>
+</section>
+
+<!-- WHAT'S BEING TESTED -->
+<section id="next" style="background:var(--card);">
+  <div class="container-narrow">
+    <p class="section-label">What's Being Tested Next</p>
+    <h2 class="section-title">Active experiments in the Learning Lab</h2>
+    <p class="lead">Not yet standard. See the Lab for full hypothesis cards and findings.</p>
+    <div class="grid-2" id="next-experiments"></div>
+  </div>
+</section>
+
+<!-- LAB TEASER -->
+<section id="lab-link" style="background:var(--bg);">
+  <div class="container-narrow">
+    <div class="lab-teaser">
+      <div>
+        <h2>The Learning Lab</h2>
+        <p>The Operating Model is what's standard today. The Learning Lab is what may become standard next — where experiments run, findings land, and the best ones graduate back into this page.</p>
+      </div>
+      <a href="learning-lab.html" class="lab-teaser-cta">Go to the Lab →</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>AI Deal Operating Model</strong> &nbsp;·&nbsp; Internal Enablement Only &nbsp;·&nbsp; Salesforce Professional Services<br>
+  <span style="margin-top:8px;display:block;">Informational only. You are the human in the loop. Review everything AI produces and own the decision before it reaches a customer.</span>
+</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+const STAGES = [
+  {
+    num: "01",
+    name: "Capture everything, structure nothing yet",
+    desc: "Call notes, huddle notes, ADO backlog exports, SOW redlines, PTEP pipeline views, feature lists, forecast decks, Slack threads. All of it goes in raw. Do not clean it up first. Do not decide in advance what matters.",
+    why: "This is the part most people skip, and it is the part that makes everything downstream fast.",
+    example: "The Change Order analysis on Humana Producer Onboarding was only possible because we could put the contracted feature list and the live ADO backlog side by side and let the delta surface. Thirteen features contracted. Seventy-seven in the backlog. That number is the entire negotiation. It took minutes to find and it reframed a six-month program.",
+    human: "Deciding what context is relevant — and owning what stays confidential"
+  },
+  {
+    num: "02",
+    name: "Frame the play before building anything",
+    desc: "Before a single slide, decide what is actually true and what the ask is. This is the highest-leverage conversation you have all week — and it is the one most people have alone at 11pm or skip entirely.",
+    why: "The output of this stage is one sentence: what you are asking for, from whom, and why they should say yes. Everything after it is production.",
+    example: "Compass: rather than one number the exec could say no to, the play became two paths — $3.7M de-risked and $2.7M reduced scope. Same program, two shapes. The conversation moved from whether to how much. Humana replan: a $998K resource ask tested against a real October 9 project end and a contingency we could empty landed at roughly $500K–$600K. Not a discount — a number that survives scrutiny.",
+    human: "The actual call — what is true, what the ask is, and whether you can defend it"
+  },
+  {
+    num: "03",
+    name: "Build the artifact for one specific human",
+    desc: "Every artifact is shaped for a named person and what they are accountable for. Not generic content. A deck for the exec sponsor is not a deck for the delivery lead is not a deck for procurement.",
+    why: "When a deck takes a weekend, you only build one for the meetings that justify a weekend. When it takes an hour, you build one for every meeting that deserves an artifact — which is most of them. That change in reps is where the compounding happens.",
+    example: "Same underlying truth on one program: exec narrative with two paths for Brian, a one-pager with a clean binary for Kevin, commercial precision and milestone sequencing for Simon, a light internal deck with a narrow ask for Marc. Same truth. Four artifacts. One hour total.",
+    human: "What the artifact is actually for — and whether it is ready to send"
+  },
+  {
+    num: "04",
+    name: "Run the objection before the room does",
+    desc: "Every meaningful pursuit has a person in it who has a reason to say no, and usually a history behind it. Pressure test everything before you walk in: the pricing logic, the delivery assumptions, the political read, the sentence you expect to get pushed back on.",
+    why: "If you cannot defend it against a hostile version of the argument, it does not go in the deck.",
+    example: "The Service Cloud Voice discovery at Humana had a director who had been promised something before that did not get delivered. Walking in without having already answered her objection out loud would have cost the deal. The Oak Street rate dispute held because the line had been worked out before anyone tested it.",
+    human: "Deciding which objections to answer in the room vs. before it — and where the line actually is"
+  },
+  {
+    num: "05",
+    name: "Sequence the ask",
+    desc: "This is where deals are actually won and it is the least documented part of the job. Knowing which door opens on which date, and who can walk through it — that is not a skill AI has. It is a skill AI frees up time to develop.",
+    why: "Nobody wins a complex multi-party deal with a better deck. You win it by knowing exactly which door opens on which date.",
+    example: "Humana bridge: next SOW ideally signed September 30 — the day after PI3 closes — realistically October 15, structured with no revenue burn for 90 days to bridge October to January 1, while exploring whether Simon can sign before January against January funding. Smaller version: Simon was sitting on an overdue milestone sign-off, so that ask went out sequenced behind the positive investment news, not in front of it.",
+    human: "The sequencing itself — this does not get delegated"
+  },
+  {
+    num: "06",
+    name: "Carry the state forward",
+    desc: "Nothing gets rebuilt from zero. Every artifact that wins becomes the starting point for the next one. Most people lose this flywheel because the work lives in a folder nobody opens again.",
+    why: "The CVS and Takeda ARI decks both got approved — so the $2M Humana ARI defending $11.5M in MC Engagement attrition against Adobe starts from the shape that already cleared the bar internally. The Aetna Data Cloud Foundation deck, $1.6M over 24 weeks, becomes the reference for the next foundation build.",
+    example: "Context persists across the model. You are not re-explaining the Humana PI structure, the Compass scope, or the Aetna relationship every time you sit down. You start at the middle of the problem instead of the beginning.",
+    human: "Deciding which wins are actually worth carrying — and maintaining the context file"
+  }
+];
+
+const WHY = [
+  {
+    title: "It holds account state across time",
+    body: "Not re-explaining the Humana PI structure, the Compass scope, or who reports to whom every time you sit down. The context persists, so you start at the middle of the problem instead of the beginning."
+  },
+  {
+    title: "It is a thinking partner before it is a writer",
+    body: "The drafting is the least valuable thing it does. The value is having something to argue with at 11pm when there is no one to whiteboard against. Half the time the deck barely changes and the position underneath it changes completely."
+  },
+  {
+    title: "It sounds like you",
+    body: "Executive, direct, no corporate filler. If content does not sound like the person delivering it, it does not get used — and every hour spent generating it is wasted."
+  },
+  {
+    title: "It compresses the distance between insight and artifact",
+    body: "The 13-to-77 feature delta, the rescoped replan number, the two-paths framing. Each of those was a thought you could have had anyway. The difference is that each one was in front of the right person the same day instead of the following week — and in this business, the following week is frequently too late."
+  },
+  {
+    title: "It does the math in the room",
+    body: "Rescoping a resource ask live, on a call, with the contingency and the end date as inputs, is a different negotiation than promising to come back with a number."
+  }
+];
+
+const NOT = [
+  "It does not know when Simon is ready to be pushed.",
+  "It does not read Brian's face.",
+  "It does not decide to hold the line on rates at Oak Street when holding is uncomfortable.",
+  "It has never built trust with a client, and it will not."
+];
+
+const TOOLS = [
+  { name: "Claude",                    cat: "AI / Thinking Partner", adoption: "Standard", stages: ["01","02","03","04","05","06"], purpose: "Account state, framing, artifact generation, objection pressure-testing, math. Runs under every stage. Context persists across sessions." },
+  { name: "Account Intel Prompt Library", cat: "Prompt / Workflow",   adoption: "Standard", stages: ["01","02"],                   purpose: "Structured research prompts across 8+ domains — financials, market, strategy, tech, org, competitive, regulatory. Forces thoroughness before every call." },
+  { name: "ADO / Backlog Exports",     cat: "Source Context",         adoption: "Standard", stages: ["01","02"],                   purpose: "Raw feature and story data fed into Claude for gap analysis. The 13-vs-77 Humana finding came from putting contracted scope and live backlog side by side." },
+  { name: "SOW / Contract Redlines",   cat: "Source Context",         adoption: "Standard", stages: ["01","02","04"],              purpose: "Contract language fed as raw context. Enables precise change order framing and rate dispute defense without re-reading manually." },
+  { name: "Google Slides / PowerPoint", cat: "Artifact",              adoption: "Standard", stages: ["03","05"],                   purpose: "Proposal, exec narrative, two-path pricing, internal investment case. AI drafts; human finalizes. One canonical source; variants generated per audience." },
+  { name: "Single-File HTML Deliverables", cat: "Artifact",           adoption: "Emerging", stages: ["03"],                       purpose: "AI-generated self-contained HTML for complex plans and analyses — shareable, print-ready, looks designed without a designer. Differentiates from every other vendor." },
+  { name: "PTEP / Pipeline Views",     cat: "Source Context",         adoption: "Standard", stages: ["01","05"],                   purpose: "Forecast and pipeline data fed as raw context for sequencing conversations and investment case framing." }
+];
+
+const WEEK = [
+  { time: "Monday morning — new account signal",  activity: "Account intel sweep",          desc: "Run the prompt library across a target account before the week's first call. Financials, strategy, tech landscape, exec priorities, competitive position.", decision: "Which intelligence is material to this specific program" },
+  { time: "Monday afternoon — post-discovery call", activity: "Discovery synthesis",         desc: "Feed raw call notes, ADO export, and web context into Claude. Get a structured brief with scope, risks, open questions, and commercial framing out before the day ends.", decision: "What goes in the brief vs. what stays confidential" },
+  { time: "Tuesday — replan in flight",           activity: "Scope delta analysis",          desc: "Put the contracted feature list and the live backlog side by side. Let the delta surface. Frame the change order around the number that results.", decision: "Whether the delta is defensible and how to present it" },
+  { time: "Wednesday — exec meeting in 24 hours", activity: "Artifact build for one human",  desc: "One canonical source; then a variant for each audience — exec narrative, one-pager for the approver, commercial detail for the champion.", decision: "What the exec needs to understand vs. decide; what to leave out" },
+  { time: "Thursday — objection landed over email", activity: "Pressure test and reframe",   desc: "Feed the objection, the underlying history, and the pricing logic into Claude. Work out the answer out loud before walking back in.", decision: "Where the line actually is and whether to hold it" },
+  { time: "Friday — deal sequencing",             activity: "Map which door opens when",     desc: "Milestone dates, signing windows, funding calendars. Layer the ask sequence against the real calendar, not the desired one.", decision: "The sequencing itself — this does not get delegated" }
+];
+
+const ASSESSMENT = [
+  { type: "working", icon: "✅", text: "Speed at artifact level changes the number of meaningful conversations you can have. One hour per deck vs. one weekend per deck is not a marginal improvement — it is a different operating model." },
+  { type: "working", icon: "✅", text: "Capturing raw context and letting the delta surface (13 contracted vs. 77 in the backlog) surfaces negotiating positions that manual review would miss or arrive at too late." },
+  { type: "working", icon: "✅", text: "Two-path pricing structures move conversations from whether to how much. This pattern is repeatable across every account and proposal size." },
+  { type: "working", icon: "✅", text: "Context persistence means starting at the middle of a complex multi-program account instead of rebuilding from scratch every session." },
+  { type: "gap",     icon: "⚠", text: "This model runs on one person today. The prompt library, the capture discipline, and the framing loop are not yet shared with GTM peers — that is the primary enablement gap." },
+  { type: "gap",     icon: "⚠", text: "The capture step (Stage 01) is the most commonly skipped and the most consequential. Sparse input produces sparse output. The discipline has to be documented and taught, not assumed." },
+  { type: "caution", icon: "🔴", text: "Everything AI produces is reviewed before it reaches a customer or an internal approver. The speed is real; the accountability stays with the human." }
+];
+
+const NEXT_EXP = [
+  { id: "exp-008", title: "Peer Prompt Library Sharing",       status: "Submitted", problem: "The account intel prompt library is proven but runs on one AE. Every peer is doing slower, less structured research — or skipping it." },
+  { id: "exp-009", title: "HTML Deliverable Template for Peers", status: "Submitted", problem: "Single-file HTML deliverables differentiate — but most AEs don't know how to direct AI to produce them. A starter template lowers the bar." }
+];
+
+// ── STAGES ────────────────────────────────────────────────────────────────────
+document.getElementById("stage-grid").innerHTML = STAGES.map(s => `
+  <div class="stage-card">
+    <div class="stage-num">Stage ${s.num}</div>
+    <div class="stage-name">${s.name}</div>
+    <div class="stage-desc">${s.desc}</div>
+    <div class="stage-example">
+      <div class="stage-example-label">In practice</div>
+      ${s.example}
+    </div>
+    <div class="stage-human" style="margin-top:14px;">
+      <strong>Human decides:</strong> <span>${s.human}</span>
+    </div>
+  </div>`).join("");
+
+// ── WHY CLAUDE ────────────────────────────────────────────────────────────────
+document.getElementById("why-list").innerHTML = WHY.map((w,i) => `
+  <div class="why-row">
+    <div class="why-num">${String(i+1).padStart(2,"0")}</div>
+    <div>
+      <div class="why-title">${w.title}</div>
+      <div class="why-body">${w.body}</div>
+    </div>
+  </div>`).join("");
+
+// ── NOT LIST ──────────────────────────────────────────────────────────────────
+document.getElementById("not-list").innerHTML = NOT.map(n =>
+  `<div class="not-item"><span class="not-icon">✗</span><span>${n}</span></div>`
+).join("");
+
+// ── TOOLKIT ───────────────────────────────────────────────────────────────────
+const allAdoptions = ["All", "Standard", "Emerging"];
+document.getElementById("filter-bar").innerHTML = allAdoptions.map((f,i) =>
+  `<button class="filter-btn${i===0?" active":""}" data-filter="${f}">${f}</button>`
+).join("");
+
+document.getElementById("tool-grid").innerHTML = TOOLS.map(t => {
+  const cls = t.adoption === "Standard" ? "badge-std" : t.adoption === "Emerging" ? "badge-emg" : "badge-asp";
+  return `<div class="tool-card" data-adoption="${t.adoption}">
+    <div class="tool-card-header">
+      <div class="tool-name">${t.name}</div>
+      <span class="badge ${cls}">${t.adoption}</span>
+    </div>
+    <div class="tool-cat">${t.cat}</div>
+    <div class="tool-purpose">${t.purpose}</div>
+    <div class="tool-stages">${t.stages.map(s=>`<span class="tool-stage-tag">Stage ${s}</span>`).join("")}</div>
+  </div>`;
+}).join("");
+
+document.getElementById("filter-bar").addEventListener("click", e => {
+  if (!e.target.matches(".filter-btn")) return;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+  e.target.classList.add("active");
+  const f = e.target.dataset.filter;
+  document.querySelectorAll(".tool-card").forEach(c => {
+    c.dataset.hidden = (f === "All" || c.dataset.adoption === f) ? "false" : "true";
+  });
+});
+
+// ── COVERAGE MATRIX ───────────────────────────────────────────────────────────
+(function(){
+  const stageNums = STAGES.map(s => s.num);
+  const head = `<thead><tr><th>Tool</th><th>Adoption</th>${stageNums.map(n=>`<th>Stage ${n}</th>`).join("")}</tr></thead>`;
+  const body = TOOLS.map(t => {
+    const cells = stageNums.map(n => t.stages.includes(n) ? `<td class="mx-check">✓</td>` : `<td class="mx-empty">·</td>`).join("");
+    const cls = t.adoption === "Standard" ? "badge-std" : "badge-emg";
+    return `<tr><td>${t.name}</td><td><span class="badge ${cls}">${t.adoption}</span></td>${cells}</tr>`;
+  }).join("");
+  document.getElementById("coverage-matrix").innerHTML = head + `<tbody>${body}</tbody>`;
+})();
+
+// ── WEEK TIMELINE ─────────────────────────────────────────────────────────────
+document.getElementById("day-timeline").innerHTML = WEEK.map(m => `
+  <div class="tl-item">
+    <div class="tl-time">${m.time}</div>
+    <div>
+      <div class="tl-activity">${m.activity}</div>
+      <div class="tl-desc">${m.desc}</div>
+      <span class="tl-decision">${m.decision}</span>
+    </div>
+  </div>`).join("");
+
+// ── ASSESSMENT ────────────────────────────────────────────────────────────────
+document.getElementById("assess-list").innerHTML = ASSESSMENT.map(a =>
+  `<div class="assess-item ${a.type}"><span class="assess-icon">${a.icon}</span><span>${a.text}</span></div>`
+).join("");
+
+// ── NEXT EXPERIMENTS ─────────────────────────────────────────────────────────
+document.getElementById("next-experiments").innerHTML = NEXT_EXP.map(e =>
+  `<div class="card card-accent purple">
+    <div style="margin-bottom:8px;"><span class="badge badge-asp">${e.status}</span></div>
+    <h3>${e.title}</h3>
+    <p>${e.problem}</p>
+    <div style="margin-top:14px;"><a href="learning-lab.html#${e.id}" style="font-size:13px;color:var(--blue);font-weight:700;text-decoration:none;">See in Lab →</a></div>
+  </div>`
+).join("");
+</script>
+</body>
+</html>

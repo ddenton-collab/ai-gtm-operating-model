@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Learning Lab</title>
+  <style>
+    :root {
+      --navy:   #032D60;
+      --blue:   #0176D3;
+      --sky:    #1B96FF;
+      --teal:   #14D2B8;
+      --gold:   #F59E0B;
+      --purple: #7C3AED;
+      --green:  #16A34A;
+      --red:    #DC2626;
+      --bg:     #F0F4FA;
+      --card:   #FFFFFF;
+      --border: #DDE5F0;
+      --text:   #0D1B2A;
+      --muted:  #5C6E8A;
+      --hero-bg:#040E24;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; font-size: 15px; }
+
+    /* NAV */
+    nav { position: sticky; top: 0; z-index: 100; background: rgba(3,45,96,0.97); backdrop-filter: blur(8px); display: flex; align-items: center; padding: 0 32px; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    nav .nav-brand { font-weight: 700; font-size: 13px; letter-spacing: 0.08em; color: var(--teal); text-transform: uppercase; padding: 14px 24px 14px 0; border-right: 1px solid rgba(255,255,255,0.1); margin-right: 8px; white-space: nowrap; }
+    nav a { color: rgba(255,255,255,0.7); text-decoration: none; font-size: 13px; padding: 14px; transition: color 0.15s; white-space: nowrap; }
+    nav a:hover { color: #fff; }
+    nav a.active { color: #fff; border-bottom: 2px solid var(--teal); }
+    nav .nav-sep { flex: 1; }
+    nav .nav-pill { background: rgba(20,210,184,0.15); color: var(--teal); border: 1px solid rgba(20,210,184,0.3); border-radius: 20px; padding: 6px 14px; font-size: 12px; font-weight: 700; margin-left: 8px; }
+
+    /* HERO */
+    .hero { background: var(--hero-bg); padding: 88px 32px 80px; text-align: center; position: relative; overflow: hidden; }
+    .hero::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(124,58,237,0.15) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 80% 100%, rgba(20,210,184,0.08) 0%, transparent 60%); pointer-events: none; }
+    .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple); margin-bottom: 16px; position: relative; }
+    .hero-title { font-size: clamp(36px, 5.5vw, 62px); font-weight: 800; line-height: 1.05; color: #fff; letter-spacing: -0.02em; margin-bottom: 20px; position: relative; }
+    .hero-title span { color: var(--teal); }
+    .hero-subtitle { font-size: clamp(15px, 2vw, 18px); color: rgba(255,255,255,0.6); max-width: 680px; margin: 0 auto 48px; position: relative; line-height: 1.55; }
+
+    /* LAYOUT */
+    section { padding: 72px 32px; scroll-margin-top: 60px; }
+    .container { max-width: 1180px; margin: 0 auto; }
+    .container-narrow { max-width: 960px; margin: 0 auto; }
+    .section-label { font-size: 11px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--purple); margin-bottom: 10px; }
+    .section-title { font-size: clamp(22px, 3vw, 36px); font-weight: 800; line-height: 1.12; letter-spacing: -0.01em; margin-bottom: 14px; }
+    .section-subtitle { font-size: 16px; color: var(--muted); max-width: 680px; margin-bottom: 48px; line-height: 1.6; }
+
+    /* GRIDS */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* CARD */
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 28px; }
+    .card-accent { border-top: 3px solid var(--blue); }
+    .card-accent.purple { border-top-color: var(--purple); }
+    .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+    .card p  { font-size: 14px; color: var(--muted); line-height: 1.65; }
+
+    /* DARK SECTION */
+    .dark-section { background: var(--navy); color: #fff; }
+    .dark-section .section-label { color: var(--teal); }
+    .dark-section .section-title { color: #fff; }
+    .dark-section .section-subtitle { color: rgba(255,255,255,0.55); }
+
+    /* BADGE */
+    .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 10px; border-radius: 20px; display: inline-block; }
+    .badge-adopted   { background: rgba(22,163,74,0.12);  color: var(--green); }
+    .badge-submitted { background: rgba(124,58,237,0.1);  color: var(--purple); }
+    .badge-running   { background: rgba(1,118,211,0.1);   color: var(--blue); }
+    .badge-testing   { background: rgba(245,158,11,0.1);  color: var(--gold); }
+
+    /* STAT */
+    .stat { text-align: center; }
+    .stat .num { font-size: 42px; font-weight: 800; line-height: 1; color: #fff; letter-spacing: -0.02em; }
+    .stat .num span { color: var(--teal); }
+    .stat .label { font-size: 12px; color: rgba(255,255,255,0.5); text-transform: uppercase; letter-spacing: 0.1em; margin-top: 6px; }
+
+    /* GRADUATION PATH */
+    .grad-path { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding-bottom: 8px; }
+    .grad-step { flex: 1; min-width: 160px; padding: 22px 18px; text-align: center; background: var(--card); border: 1px solid var(--border); position: relative; }
+    .grad-step:first-child { border-radius: 12px 0 0 12px; }
+    .grad-step:last-child  { border-radius: 0 12px 12px 0; }
+    .grad-step::after { content: '\2192'; position: absolute; right: -12px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--blue); z-index: 1; background: var(--bg); width: 20px; text-align: center; }
+    .grad-step:last-child::after { display: none; }
+    .grad-step-icon { font-size: 22px; margin-bottom: 8px; }
+    .grad-step-name { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text); margin-bottom: 6px; }
+    .grad-step-desc { font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+    /* SEARCH + FILTER */
+    .board-controls { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; align-items: center; }
+    .search-input { flex: 1; min-width: 220px; padding: 9px 14px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--card); color: var(--text); outline: none; }
+    .search-input:focus { border-color: var(--blue); }
+    .filter-btn { font-size: 12px; font-weight: 700; padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border); background: var(--card); color: var(--muted); cursor: pointer; transition: all 0.15s; }
+    .filter-btn:hover, .filter-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+    /* EXPERIMENT CARDS */
+    .exp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; }
+    .exp-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 24px; cursor: pointer; transition: box-shadow 0.15s, transform 0.12s; border-top: 3px solid transparent; }
+    .exp-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.08); transform: translateY(-2px); }
+    .exp-card[data-status="Adopted"]   { border-top-color: var(--green); }
+    .exp-card[data-status="Running"]   { border-top-color: var(--blue); }
+    .exp-card[data-status="Testing"]   { border-top-color: var(--gold); }
+    .exp-card[data-status="Submitted"] { border-top-color: var(--purple); }
+    .exp-card[data-hidden="true"] { display: none; }
+    .exp-card-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 10px; }
+    .exp-id    { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; }
+    .exp-title { font-size: 15px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
+    .exp-stage { font-size: 11px; color: var(--blue); font-weight: 700; margin-bottom: 8px; }
+    .exp-problem { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 14px; }
+    .exp-click-hint { font-size: 12px; color: var(--blue); font-weight: 700; }
+
+    /* KANBAN VIEW */
+    .kanban { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+    .kanban-col { background: var(--bg); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+    .kanban-col-header { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .kanban-col-count { background: var(--border); border-radius: 20px; padding: 2px 8px; font-size: 11px; color: var(--text); }
+    .kanban-item { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 8px; font-size: 13px; font-weight: 700; line-height: 1.3; cursor: pointer; transition: box-shadow 0.12s; }
+    .kanban-item:hover { box-shadow: 0 2px 10px rgba(0,0,0,0.07); }
+    .kanban-item:last-child { margin-bottom: 0; }
+
+    /* ADOPTED SECTION */
+    .adopted-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; border-left: 4px solid var(--green); cursor: pointer; transition: box-shadow 0.12s; }
+    .adopted-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.07); }
+    .adopted-card h4 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .adopted-card p  { font-size: 13px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+    .adopted-meta { font-size: 12px; color: var(--green); font-weight: 700; }
+
+    /* LESSONS PANEL */
+    .lessons { display: flex; flex-direction: column; gap: 14px; max-width: 760px; }
+    .lesson { display: flex; gap: 14px; padding: 18px; border-radius: 12px; align-items: flex-start; }
+    .lesson.key     { background: rgba(1,118,211,0.05);  border: 1px solid rgba(1,118,211,0.15); }
+    .lesson.caution { background: rgba(245,158,11,0.05); border: 1px solid rgba(245,158,11,0.15); }
+    .lesson.method  { background: rgba(20,210,184,0.05); border: 1px solid rgba(20,210,184,0.15); }
+    .lesson-icon { font-size: 17px; flex-shrink: 0; margin-top: 1px; }
+    .lesson-title { font-size: 13px; font-weight: 800; margin-bottom: 5px; }
+    .lesson-body  { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* SUBMIT TEMPLATE */
+    .template-box { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 28px 32px; font-family: "SF Mono", "Consolas", "Fira Code", monospace; font-size: 13px; line-height: 1.75; color: rgba(255,255,255,0.7); white-space: pre-wrap; max-width: 700px; }
+    .template-box .tkey   { color: var(--teal); }
+    .template-box .tvalue { color: rgba(255,255,255,0.45); }
+
+    /* GOVERNANCE */
+    .gov-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+    .gov-card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 20px; }
+    .gov-card-title { font-size: 13px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .gov-card-body  { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+    /* OM TEASER */
+    .om-teaser { background: var(--hero-bg); border-radius: 16px; padding: 40px 48px; display: flex; align-items: center; justify-content: space-between; gap: 32px; flex-wrap: wrap; }
+    .om-teaser h2 { font-size: 26px; font-weight: 800; color: #fff; margin-bottom: 10px; }
+    .om-teaser p  { font-size: 15px; color: rgba(255,255,255,0.6); max-width: 500px; }
+    .om-teaser-cta { background: var(--teal); color: var(--navy); font-weight: 800; font-size: 14px; padding: 14px 28px; border-radius: 8px; text-decoration: none; white-space: nowrap; transition: opacity 0.15s; }
+    .om-teaser-cta:hover { opacity: 0.88; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(4,14,36,0.85); z-index: 200; display: none; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(4px); }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--card); border-radius: 16px; max-width: 660px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 32px 80px rgba(0,0,0,0.3); }
+    .modal-header { padding: 28px 32px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+    .modal-body   { padding: 20px 32px 32px; }
+    .modal-close  { background: none; border: none; cursor: pointer; font-size: 22px; color: var(--muted); line-height: 1; padding: 4px; }
+    .modal-close:hover { color: var(--text); }
+    .modal-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; margin-top: 20px; }
+    .modal-section-text { font-size: 14px; line-height: 1.7; color: var(--text); }
+    .modal hr { border: none; border-top: 1px solid var(--border); margin: 18px 0 0; }
+
+    footer { background: var(--hero-bg); color: rgba(255,255,255,0.4); text-align: center; padding: 32px; font-size: 13px; line-height: 1.6; }
+    footer strong { color: rgba(255,255,255,0.65); }
+
+    @media print {
+      nav { display: none; }
+      section { padding: 40px 24px; break-inside: avoid; }
+      .hero { padding: 48px 24px; }
+      .modal-overlay { display: none !important; }
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">AI &middot; Deal Operating Model</div>
+  <a href="index.html">Operating Model</a>
+  <a href="learning-lab.html" class="active">Learning Lab</a>
+  <div class="nav-sep"></div>
+  <span class="nav-pill">Internal Enablement</span>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <p class="hero-eyebrow">AI Learning Lab</p>
+  <h1 class="hero-title">Where experiments run and<br><span>proven plays become standards</span></h1>
+  <p class="hero-subtitle">The Operating Model is what works today. The Learning Lab is how it improves. A hypothesis goes in; if it holds under real deal conditions, it graduates into the Operating Model.</p>
+  <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:48px;margin-top:8px;" id="hero-stats"></div>
+</section>
+
+<!-- GRADUATION PATH -->
+<section id="path" style="background:var(--card);">
+  <div class="container">
+    <p class="section-label">The Graduation Path</p>
+    <h2 class="section-title">From idea to standard</h2>
+    <p class="section-subtitle" style="margin-bottom:36px;">Every adopted practice started here. A clear threshold at each gate &mdash; nothing graduates without evidence.</p>
+    <div class="grad-path" id="grad-path"></div>
+  </div>
+</section>
+
+<!-- LAB METRICS -->
+<section id="metrics" class="dark-section">
+  <div class="container">
+    <p class="section-label">Lab Metrics</p>
+    <h2 class="section-title">At a glance</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:32px;margin-top:32px;" id="lab-metrics"></div>
+  </div>
+</section>
+
+<!-- EXPERIMENT BOARD -->
+<section id="experiments">
+  <div class="container">
+    <p class="section-label">Experiment Board</p>
+    <h2 class="section-title">All experiments &mdash; filter and search</h2>
+    <div class="board-controls">
+      <input class="search-input" id="exp-search" placeholder="Search experiments&hellip;" type="text">
+      <div id="status-filters" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </div>
+    <div class="exp-grid" id="exp-grid"></div>
+    <p id="exp-empty" style="display:none;color:var(--muted);font-size:14px;margin-top:24px;">No experiments match that filter.</p>
+  </div>
+</section>
+
+<!-- JOURNEY / KANBAN -->
+<section id="journey" style="background:var(--card);">
+  <div class="container">
+    <p class="section-label" style="color:var(--blue);">Status View</p>
+    <h2 class="section-title">Experiments by stage</h2>
+    <div class="kanban" id="kanban"></div>
+  </div>
+</section>
+
+<!-- ADOPTED PRACTICES -->
+<section id="adopted" class="dark-section">
+  <div class="container">
+    <p class="section-label">Adopted Practices</p>
+    <h2 class="section-title">What graduated from the lab</h2>
+    <p class="section-subtitle">These moved from experiment to Operating Model standard. They appear in <a href="index.html#loop" style="color:var(--teal);">the Loop</a> and the toolkit.</p>
+    <div class="grid-2" id="adopted-grid"></div>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section id="lessons" style="background:var(--card);">
+  <div class="container-narrow">
+    <p class="section-label" style="color:var(--blue);">Lessons Learned</p>
+    <h2 class="section-title">What the lab has taught so far</h2>
+    <div class="lessons" id="lessons-list"></div>
+  </div>
+</section>
+
+<!-- HELP WANTED -->
+<section id="help" class="dark-section">
+  <div class="container-narrow">
+    <p class="section-label">Help Wanted</p>
+    <h2 class="section-title">Experiments that need a second run</h2>
+    <p class="section-subtitle">These are real hypotheses from the submitted queue. They need validation under different account types, deal sizes, or team structures before they can advance.</p>
+    <div class="grid-2" id="help-wanted"></div>
+  </div>
+</section>
+
+<!-- SUBMIT TEMPLATE -->
+<section id="submit" style="background:var(--bg);">
+  <div class="container-narrow">
+    <p class="section-label" style="color:var(--purple);">Submit an Experiment</p>
+    <h2 class="section-title">Every submission needs five fields</h2>
+    <p style="font-size:15px;color:var(--muted);margin-bottom:28px;max-width:640px;line-height:1.65;">The hypothesis card format keeps experiments comparable. Fill in all five fields before submitting &mdash; a vague hypothesis cannot be evaluated.</p>
+    <div id="submit-template"></div>
+  </div>
+</section>
+
+<!-- GOVERNANCE -->
+<section id="governance" class="dark-section">
+  <div class="container">
+    <p class="section-label">Governance</p>
+    <h2 class="section-title">How the Lab stays honest</h2>
+    <div class="gov-grid" id="gov-grid"></div>
+  </div>
+</section>
+
+<!-- OM LINK -->
+<section id="om-link" style="background:var(--bg);">
+  <div class="container-narrow">
+    <div class="om-teaser">
+      <div>
+        <h2>The Operating Model</h2>
+        <p>What&rsquo;s standard today &mdash; the six-stage loop, the toolkit, the &ldquo;why Claude&rdquo; section, and what it still doesn&rsquo;t do. The Lab feeds the Model; the Model defines the bar.</p>
+      </div>
+      <a href="index.html" class="om-teaser-cta">Go to the Model &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <strong>AI Learning Lab</strong> &nbsp;&middot;&nbsp; Internal Enablement Only &nbsp;&middot;&nbsp; Salesforce Professional Services<br>
+  <span style="margin-top:8px;display:block;">Informational only. You are the human in the loop. Review everything AI produces and own the decision before it reaches a customer.</span>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay" role="dialog" aria-modal="true">
+  <div class="modal" id="modal-box">
+    <div class="modal-header">
+      <div>
+        <div id="modal-id-badge" style="margin-bottom:8px;"></div>
+        <div id="modal-title" style="font-size:22px;font-weight:800;line-height:1.25;"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">&times;</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+
+var STATUSES = ["All", "Adopted", "Running", "Testing", "Submitted"];
+
+var GRAD_PATH = [
+  { icon: "💡", name: "Submit",   desc: "Hypothesis card with problem, conjecture, test, evidence, and risk" },
+  { icon: "🧪", name: "Test",     desc: "Run on one real pursuit — minimum one full deal cycle" },
+  { icon: "📋", name: "Review",   desc: "Evidence assessed — did the hypothesis hold, fail, or need refinement?" },
+  { icon: "🔄", name: "Validate", desc: "Replicated on at least two separate pursuits" },
+  { icon: "✅", name: "Adopt",    desc: "Documented in the Operating Model and added to the team toolkit" }
+];
+
+var EXPERIMENTS = [
+  {
+    id: "exp-001",
+    title: "Account Intel Prompt Library",
+    status: "Adopted",
+    stage: "Stage 01 — Capture everything",
+    problem: "Pre-call research was inconsistent — some AEs ran deep research, most skipped it or did it informally. The quality of discovery calls tracked directly to research depth.",
+    conjecture: "Structured prompts across 8 research domains, run before every meaningful call, would surface patterns that unstructured research missed and make discovery conversations more targeted.",
+    test: "Run the full domain sweep before every significant first call and discovery session. Compare quality of open questions, client-side reaction, and follow-on engagement vs. baseline.",
+    evidence: "Discovery brief quality improved substantially on a large healthcare engagement — call notes, Jira export, value model, and web context synthesized into a structured 7-section brief that shaped the SOW conversation.",
+    risk: "Time investment upfront is real; the discipline breaks under calendar pressure.",
+    stage_of_model: "Capture everything, structure nothing yet",
+    adopted_into: "Stage 01 of the Operating Model; referenced in the toolkit as Standard."
+  },
+  {
+    id: "exp-002",
+    title: "Two-Path Pricing Structure",
+    status: "Adopted",
+    stage: "Stage 02 — Frame the play",
+    problem: "Single-number proposals force a yes/no conversation. Exec sponsors who can't say yes to the number end the conversation instead of reshaping it.",
+    conjecture: "Presenting two paths with clear scope-vs-risk tradeoffs moves the conversation from whether to how much — and gives the sponsor a shape they can defend internally.",
+    test: "Apply two-path structure to the next proposal where scope uncertainty exists. Measure: did the conversation reframe, or stay binary?",
+    evidence: "Applied to a Compass pursuit: de-risked full path vs. reduced scope path. The conversation moved. Both paths were in active consideration — the binary objection never materialized.",
+    risk: "Two paths require more precise framing; a weak second path signals padding rather than options.",
+    stage_of_model: "Frame the play before building anything",
+    adopted_into: "Stage 02 of the Operating Model; referenced in the 'In practice' example."
+  },
+  {
+    id: "exp-003",
+    title: "Audience-Variant Artifact Build",
+    status: "Adopted",
+    stage: "Stage 03 — Build for one specific human",
+    problem: "Generic decks get forwarded to the wrong person and read by someone with a different accountability than the intended recipient. The artifact fails before the meeting.",
+    conjecture: "Building a named-person variant from a single canonical source — same truth, different shape — produces better reception than one deck sent to multiple stakeholders.",
+    test: "On the next multi-stakeholder deal, build a named variant for each key person using the same underlying content. Compare the engagement quality vs. a shared deck.",
+    evidence: "Applied across multiple active pursuits: exec narrative variant, clean binary for the approver, commercial precision and milestones for the champion, narrow internal ask for a different stakeholder. Same content, four artifacts, one hour.",
+    risk: "Variant management is overhead if the canonical source isn't maintained. One truth, many shapes — don't maintain multiple truths.",
+    stage_of_model: "Build the artifact for one specific human",
+    adopted_into: "Stage 03 of the Operating Model; core principle of the artifact build step."
+  },
+  {
+    id: "exp-004",
+    title: "Pre-Call Objection Simulation",
+    status: "Adopted",
+    stage: "Stage 04 — Run the objection before the room",
+    problem: "Objections surfaced in the room — especially political ones with history behind them — derail the meeting and leave the AE at a disadvantage. Recovery costs deals.",
+    conjecture: "Systematically pressure-testing every pricing logic point, delivery assumption, and political dimension before the call, using Claude as the hostile interlocutor, reduces in-room surprises.",
+    test: "Before every exec call or negotiation, run a hostile-argument simulation. Track: did an objection surface that you hadn't already answered?",
+    evidence: "Applied ahead of a discovery call where a stakeholder had a prior broken commitment on the table. The objection had been pre-answered. The call held. Applied again ahead of a rate dispute — the line was worked out before anyone tested it.",
+    risk: "Simulation is only as good as the framing of the hostile argument. Poorly constructed opposition misses real objections.",
+    stage_of_model: "Run the objection before the room does",
+    adopted_into: "Stage 04 of the Operating Model."
+  },
+  {
+    id: "exp-005",
+    title: "Milestone Sequencing Behind Positive News",
+    status: "Adopted",
+    stage: "Stage 05 — Sequence the ask",
+    problem: "Asks made at the wrong moment in a relationship — before trust is refreshed, before good news lands — fail even when the underlying case is strong.",
+    conjecture: "Sequencing a smaller ask (overdue milestone sign-off, next SOW bridge) directly behind a positive signal produces a different response than the same ask made cold.",
+    test: "Identify one pending ask that's been stalled. Find the next positive signal in the relationship (news, win, positive update). Sequence the ask immediately after it.",
+    evidence: "Applied on a stalled milestone sign-off: the ask went out sequenced behind positive investment news. It moved.",
+    risk: "Manufactured positive news to create a sequencing moment is transparent and damages trust. The signal has to be real.",
+    stage_of_model: "Sequence the ask",
+    adopted_into: "Stage 05 of the Operating Model; referenced in the 'In practice' example."
+  },
+  {
+    id: "exp-006",
+    title: "Backlog vs. Contracted Scope Delta Analysis",
+    status: "Adopted",
+    stage: "Stage 01 — Capture everything",
+    problem: "Change order conversations are awkward without a precise, defensible number. Gut feel estimates don't hold under scrutiny.",
+    conjecture: "Putting the contracted feature list and the live backlog side by side — raw, unfiltered — and letting the delta surface produces a change order position that's precise and defensible.",
+    test: "Run the analysis on the next program where scope creep is suspected. Compare the delta to what the team would have estimated without it.",
+    evidence: "Applied to a Producer Onboarding program: 13 features contracted, 77 in the backlog. That number became the entire negotiation. It took minutes to find and reframed a six-month program.",
+    risk: "Raw backlog data requires the right export and framing. Noise in the backlog (spike stories, duplicates, closed items) can inflate the delta. The human has to validate the number before using it.",
+    stage_of_model: "Capture everything, structure nothing yet",
+    adopted_into: "Stage 01 of the Operating Model; specifically named in the 'In practice' example."
+  },
+  {
+    id: "exp-007",
+    title: "State-Persistent Context File per Account",
+    status: "Adopted",
+    stage: "Stage 06 — Carry the state forward",
+    problem: "Most AEs lose the flywheel between deals — the work lives in a folder nobody opens again, and the next pursuit starts from scratch.",
+    conjecture: "A maintained context file per account — containing the program structure, key people, approved artifact shapes, and recent wins — makes every subsequent session faster and more precise.",
+    test: "Maintain a context file across one quarter on a high-complexity account. Measure: time to get to the middle of the problem vs. re-explaining from scratch.",
+    evidence: "Applied across multiple Fortune 50 healthcare accounts: prior approved ARI deck shapes became the starting point for subsequent ARIs. Prior foundation deck became the reference for the next foundation build. Context persists; sessions start at the middle.",
+    risk: "The file becomes stale if not maintained. A stale context file is worse than no file — it produces confidently wrong output.",
+    stage_of_model: "Carry the state forward",
+    adopted_into: "Stage 06 of the Operating Model."
+  },
+  {
+    id: "exp-008",
+    title: "Peer Prompt Library Sharing",
+    status: "Submitted",
+    stage: "Stage 01 — Capture everything",
+    problem: "The account intel prompt library is proven but runs on one AE. Every GTM peer is doing slower, less structured research — or skipping it. The value doesn't compound until the practice spreads.",
+    conjecture: "Packaging the prompt library with worked examples from actual pursuits and a short enablement guide will lower adoption friction enough that peers begin using it without hands-on training.",
+    test: "Share with 3 GTM peers on their next large account pursuit. Measure: did they use it without prompting? Did their discovery output change?",
+    evidence: "Not yet collected — this is a hypothesis.",
+    risk: "Prompts optimized for one AE's voice and accounts may not translate. Recipients may try it once and revert. The real test is the second use, not the first.",
+    stage_of_model: "Capture everything, structure nothing yet",
+    adopted_into: null
+  },
+  {
+    id: "exp-009",
+    title: "HTML Deliverable Template for GTM Peers",
+    status: "Submitted",
+    stage: "Stage 03 — Build for one specific human",
+    problem: "Single-file HTML deliverables look designed and differentiate from every other vendor's proposals — but most AEs don't know how to direct AI to produce them, and the blank-page problem slows adoption.",
+    conjecture: "A starter template with one worked example (a staffing plan or a scope summary) will allow peers to generate their own HTML deliverables without understanding the underlying code.",
+    test: "Hand the template to 2–3 peers ahead of a real deal. Measure: did they produce something they'd send to a client? What broke?",
+    evidence: "Not yet collected — this is a hypothesis.",
+    risk: "Template quality matters more than presence. A bad template produces bad output and discredits the approach. Needs real examples before distribution.",
+    stage_of_model: "Build the artifact for one specific human",
+    adopted_into: null
+  }
+];
+
+var LESSONS = [
+  { type: "key",     icon: "💡", title: "Capture is the constraint, not generation",  body: "The most common failure mode is sparse input — rushing past Stage 01 because the meeting is in an hour. Sparse input produces sparse output. The discipline of capturing everything raw before structuring is the hardest part to teach and the most consequential." },
+  { type: "method",  icon: "🔄", title: "Speed is an enablement multiplier, not just efficiency", body: "Going from a weekend per deck to an hour per deck doesn't just save time — it changes which meetings get an artifact. The compounding is in the reps, not the hours. Explain this to peers as a threshold change, not a time savings." },
+  { type: "caution", icon: "⚠️", title: "Context files go stale fast",               body: "A maintained context file per account is a force multiplier. An unmaintained one is actively dangerous — it produces confidently wrong framing. Either commit to the discipline or don't use the file." },
+  { type: "method",  icon: "🔄", title: "Same truth, different shapes",               body: "Audience-variant artifacts aren't more work — they're the same hour applied differently. The constraint is maintaining one canonical source. The moment you start maintaining multiple versions of the truth, the model breaks." },
+  { type: "key",     icon: "💡", title: "The model only transfers with worked examples", body: "Explaining the loop in the abstract doesn't produce adoption. Showing a peer a real discovery brief output or a real backlog delta — actual outputs, not descriptions of outputs — is what changes behavior." }
+];
+
+var GOV = [
+  { title: "No claim without evidence",        body: "An experiment cannot move from Submitted to Testing without a defined test. It cannot move from Testing to Adopted without documented evidence from at least two pursuits." },
+  { title: "No invented metrics",              body: "Percentages, hours, cycle times, and win rates require sourcing. If a number isn't in the evidence, it doesn't go in the experiment card." },
+  { title: "Human review on every adoption",   body: "Before an experiment graduates into the Operating Model, the submitter reviews the complete evidence record and confirms it holds." },
+  { title: "Failed experiments stay visible",  body: "An experiment that didn't hold the hypothesis is as valuable as one that did. It stays in the board as Retired with the failure mode documented." }
+];
+
+var HELP_WANTED = [
+  { id: "exp-008", title: "Prompt Library Sharing",     need: "Needs a second AE to run the full prompt sweep on their account before a real pursuit and report back on what it produced vs. what they expected." },
+  { id: "exp-009", title: "HTML Template for Peers",    need: "Needs a peer who has not previously built an HTML deliverable to use the starter template on a real deal — minimum one proposal or staffing plan." }
+];
+
+// ── COMPUTED STATS ────────────────────────────────────────────────────────────
+var total     = EXPERIMENTS.length;
+var adopted   = EXPERIMENTS.filter(function(e){ return e.status === "Adopted"; }).length;
+var active    = EXPERIMENTS.filter(function(e){ return e.status === "Running" || e.status === "Testing"; }).length;
+var submitted = EXPERIMENTS.filter(function(e){ return e.status === "Submitted"; }).length;
+
+document.getElementById("hero-stats").innerHTML = [
+  { num: adopted,   label: "Adopted into the model" },
+  { num: active,    label: "Active experiments" },
+  { num: submitted, label: "Hypotheses in queue" },
+  { num: total,     label: "Total experiments" }
+].map(function(s){
+  return '<div class="stat"><div class="num"><span>' + s.num + '</span></div><div class="label">' + s.label + '</div></div>';
+}).join("");
+
+document.getElementById("lab-metrics").innerHTML = [
+  { num: adopted,   label: "Adopted" },
+  { num: active,    label: "Running / Testing" },
+  { num: submitted, label: "Submitted" },
+  { num: total,     label: "All Time" }
+].map(function(s){
+  return '<div class="stat"><div class="num"><span>' + s.num + '</span></div><div class="label">' + s.label + '</div></div>';
+}).join("");
+
+// ── GRADUATION PATH ───────────────────────────────────────────────────────────
+document.getElementById("grad-path").innerHTML = GRAD_PATH.map(function(s){
+  return '<div class="grad-step"><div class="grad-step-icon">' + s.icon + '</div><div class="grad-step-name">' + s.name + '</div><div class="grad-step-desc">' + s.desc + '</div></div>';
+}).join("");
+
+// ── BADGE HELPER ──────────────────────────────────────────────────────────────
+var badgeCls = { Adopted: "badge-adopted", Running: "badge-running", Testing: "badge-testing", Submitted: "badge-submitted" };
+
+// ── EXPERIMENT BOARD ──────────────────────────────────────────────────────────
+document.getElementById("exp-grid").innerHTML = EXPERIMENTS.map(function(e){
+  return '<div class="exp-card" data-id="' + e.id + '" data-status="' + e.status + '" tabindex="0" role="button" aria-label="Open ' + e.title + '">'
+    + '<div class="exp-card-header"><div class="exp-id">' + e.id + '</div><span class="badge ' + badgeCls[e.status] + '">' + e.status + '</span></div>'
+    + '<div class="exp-title">' + e.title + '</div>'
+    + '<div class="exp-stage">' + e.stage + '</div>'
+    + '<div class="exp-problem">' + e.problem + '</div>'
+    + '<div class="exp-click-hint">Open hypothesis card &rarr;</div>'
+    + '</div>';
+}).join("");
+
+// ── STATUS FILTERS ────────────────────────────────────────────────────────────
+document.getElementById("status-filters").innerHTML = STATUSES.map(function(s, i){
+  return '<button class="filter-btn' + (i === 0 ? ' active' : '') + '" data-filter="' + s + '">' + s + '</button>';
+}).join("");
+
+var activeFilter = "All";
+var searchVal    = "";
+
+function filterExps() {
+  var any = false;
+  document.querySelectorAll(".exp-card").forEach(function(c) {
+    var matchStatus = activeFilter === "All" || c.dataset.status === activeFilter;
+    var title = c.querySelector(".exp-title").textContent.toLowerCase();
+    var prob  = c.querySelector(".exp-problem").textContent.toLowerCase();
+    var matchSearch = !searchVal || title.indexOf(searchVal) !== -1 || prob.indexOf(searchVal) !== -1;
+    var show = matchStatus && matchSearch;
+    c.dataset.hidden = show ? "false" : "true";
+    if (show) any = true;
+  });
+  document.getElementById("exp-empty").style.display = any ? "none" : "block";
+}
+
+document.getElementById("status-filters").addEventListener("click", function(e) {
+  if (!e.target.matches(".filter-btn")) return;
+  document.querySelectorAll(".filter-btn").forEach(function(b){ b.classList.remove("active"); });
+  e.target.classList.add("active");
+  activeFilter = e.target.dataset.filter;
+  filterExps();
+});
+
+document.getElementById("exp-search").addEventListener("input", function(e) {
+  searchVal = e.target.value.toLowerCase().trim();
+  filterExps();
+});
+
+// ── KANBAN ────────────────────────────────────────────────────────────────────
+var kanbanStatuses = ["Submitted", "Testing", "Running", "Adopted"];
+document.getElementById("kanban").innerHTML = kanbanStatuses.map(function(s){
+  var items = EXPERIMENTS.filter(function(e){ return e.status === s; });
+  return '<div class="kanban-col">'
+    + '<div class="kanban-col-header"><span>' + s + '</span><span class="kanban-col-count">' + items.length + '</span></div>'
+    + (items.length
+        ? items.map(function(e){ return '<div class="kanban-item" data-id="' + e.id + '" tabindex="0" role="button">' + e.title + '</div>'; }).join("")
+        : '<div style="font-size:13px;color:var(--muted);padding:8px;">None</div>')
+    + '</div>';
+}).join("");
+
+// ── ADOPTED SECTION ───────────────────────────────────────────────────────────
+document.getElementById("adopted-grid").innerHTML = EXPERIMENTS.filter(function(e){ return e.status === "Adopted"; }).map(function(e){
+  return '<div class="adopted-card" data-id="' + e.id + '">'
+    + '<h4>' + e.title + '</h4>'
+    + '<p>' + e.problem + '</p>'
+    + '<div class="adopted-meta">Adopted into: ' + (e.adopted_into || "—") + '</div>'
+    + '</div>';
+}).join("");
+
+// ── LESSONS ───────────────────────────────────────────────────────────────────
+document.getElementById("lessons-list").innerHTML = LESSONS.map(function(l){
+  return '<div class="lesson ' + l.type + '"><span class="lesson-icon">' + l.icon + '</span><div><div class="lesson-title">' + l.title + '</div><div class="lesson-body">' + l.body + '</div></div></div>';
+}).join("");
+
+// ── HELP WANTED ───────────────────────────────────────────────────────────────
+document.getElementById("help-wanted").innerHTML = HELP_WANTED.map(function(h){
+  return '<div class="card card-accent purple" style="cursor:pointer;" data-id="' + h.id + '">'
+    + '<div style="margin-bottom:8px;"><span class="badge badge-submitted">Needs Validation</span></div>'
+    + '<h3>' + h.title + '</h3>'
+    + '<p>' + h.need + '</p>'
+    + '</div>';
+}).join("");
+
+// ── SUBMIT TEMPLATE ───────────────────────────────────────────────────────────
+var templateFields = [
+  ["ID",         "exp-NNN (next in sequence)"],
+  ["Title",      "Short name — what is being tested"],
+  ["Stage",      "Which of the 6 Operating Model stages this applies to"],
+  ["Problem",    "What specific gap or friction does this address?"],
+  ["Conjecture", "If we do X, then Y will happen, because Z"],
+  ["Test",       "How will you know if it worked? Minimum one real pursuit"],
+  ["Evidence",   "What did you observe? (Leave blank until tested)"],
+  ["Risk",       "What could go wrong or produce a false positive?"]
+];
+var tmplEl = document.getElementById("submit-template");
+tmplEl.className = "template-box";
+tmplEl.innerHTML = templateFields.map(function(pair){
+  return '<span class="tkey">' + pair[0] + ':</span> <span class="tvalue">' + pair[1] + '</span>';
+}).join("\n");
+
+// ── GOVERNANCE ────────────────────────────────────────────────────────────────
+document.getElementById("gov-grid").innerHTML = GOV.map(function(g){
+  return '<div class="gov-card"><div class="gov-card-title">' + g.title + '</div><div class="gov-card-body">' + g.body + '</div></div>';
+}).join("");
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(id) {
+  var exp = null;
+  for (var i = 0; i < EXPERIMENTS.length; i++) { if (EXPERIMENTS[i].id === id) { exp = EXPERIMENTS[i]; break; } }
+  if (!exp) return;
+
+  document.getElementById("modal-id-badge").innerHTML =
+    '<span class="badge ' + badgeCls[exp.status] + '">' + exp.id + ' &nbsp;&middot;&nbsp; ' + exp.status + '</span>';
+  document.getElementById("modal-title").textContent = exp.title;
+
+  var fields = [
+    ["Operating Model Stage", exp.stage_of_model],
+    ["Problem",               exp.problem],
+    ["Conjecture",            exp.conjecture],
+    ["Test",                  exp.test],
+    ["Evidence",              exp.evidence || "Not yet collected."],
+    ["Risk",                  exp.risk],
+    ["Adopted into",          exp.adopted_into || "Not yet adopted."]
+  ];
+
+  var bodyHTML = fields.map(function(pair){
+    return '<div class="modal-label">' + pair[0] + '</div><div class="modal-section-text">' + pair[1] + '</div><hr>';
+  }).join("");
+  // remove last hr
+  bodyHTML = bodyHTML.replace(/<hr>$/, "");
+  document.getElementById("modal-body").innerHTML = bodyHTML;
+
+  document.getElementById("modal-overlay").classList.add("open");
+}
+
+function closeModal() {
+  document.getElementById("modal-overlay").classList.remove("open");
+}
+
+document.getElementById("modal-close").addEventListener("click", closeModal);
+document.getElementById("modal-overlay").addEventListener("click", function(e) {
+  if (e.target === document.getElementById("modal-overlay")) closeModal();
+});
+document.addEventListener("keydown", function(e) { if (e.key === "Escape") closeModal(); });
+
+// unified click handler for all data-id elements
+document.addEventListener("click", function(e) {
+  var target = e.target.closest ? e.target.closest("[data-id]") : null;
+  if (!target) {
+    // IE fallback
+    var el = e.target;
+    while (el && el !== document.body) {
+      if (el.dataset && el.dataset.id) { target = el; break; }
+      el = el.parentElement;
+    }
+  }
+  if (target && target.dataset.id) openModal(target.dataset.id);
+});
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "Enter") {
+    var el = document.activeElement;
+    if (el && el.dataset && el.dataset.id) openModal(el.dataset.id);
+  }
+});
+
+// ── DEEP LINK: learning-lab.html#exp-008 ─────────────────────────────────────
+(function() {
+  var hash = window.location.hash.replace("#", "");
+  if (hash && hash.indexOf("exp-") === 0) openModal(hash);
+})();
+</script>
+</body>
+</html>
